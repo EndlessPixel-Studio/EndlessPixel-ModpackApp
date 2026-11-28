@@ -24,7 +24,25 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 APP_VERSION = "1.3"
 UPDATE_CHECK_URL = "https://api.github.com/repos/EndlessPixel/EndlessPixel-ModpackApp/releases/latest"
 GITHUB_API_URL = "https://api.github.com/repos/EndlessPixel/EndlessPixel-Modpack/releases"
-CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.yml")
+
+
+def app_config_dir():
+    """源码运行时用项目目录；打包后改用用户配置目录，避免写入临时解压目录。"""
+    if getattr(sys, "frozen", False):
+        if os.name == "nt":
+            base = os.environ.get("APPDATA") or os.path.expanduser("~")
+        else:
+            base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+                os.path.expanduser("~"), ".config"
+            )
+        path = os.path.join(base, "EndlessPixel")
+    else:
+        path = os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+CONFIG_FILE = os.path.join(app_config_dir(), "config.yml")
 CACHE_FILE = os.path.join(os.path.expanduser("~"), ".cache", "EndlessPixel", "versions.json")
 OAUTH_TOKEN_FILE = os.path.join(os.path.expanduser("~"), ".config", "EndlessPixel", "oauth.json")
 OAUTH_CLIENT_ID = os.environ.get("GITHUB_CLIENT_ID", "Ov23li9LOwgBIDWSmteD")
