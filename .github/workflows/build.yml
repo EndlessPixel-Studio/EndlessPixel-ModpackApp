@@ -91,13 +91,15 @@ jobs:
           BIN="dist/endlesspixel-modpack"
           tar -czf "dist/endlesspixel-modpack-linux-x86_64.tar.gz" -C dist endlesspixel-modpack
 
-          mkdir -p pkg/opt/EndlessPixel pkg/usr/share/applications pkg/DEBIAN
+          mkdir -p pkg/opt/EndlessPixel pkg/usr/share/applications pkg/usr/share/pixmaps pkg/DEBIAN
           cp "$BIN" pkg/opt/EndlessPixel/
+          printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==' | base64 -d > pkg/usr/share/pixmaps/endlesspixel-modpack.png
           cat > pkg/usr/share/applications/endlesspixel-modpack.desktop <<'EOF'
           [Desktop Entry]
           Type=Application
           Name=EndlessPixel Modpack Downloader
           Exec=/opt/EndlessPixel/endlesspixel-modpack
+          Icon=endlesspixel-modpack
           Terminal=false
           Categories=Utility;
           EOF
@@ -118,8 +120,8 @@ jobs:
           mkdir -p AppDir/usr/bin
           cp "$BIN" AppDir/usr/bin/
           cp pkg/usr/share/applications/endlesspixel-modpack.desktop AppDir/
-          printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==' | base64 -d > AppDir/icon.png
-          cp AppDir/icon.png AppDir/.DirIcon
+          cp pkg/usr/share/pixmaps/endlesspixel-modpack.png AppDir/endlesspixel-modpack.png
+          cp AppDir/endlesspixel-modpack.png AppDir/.DirIcon
           APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool-x86_64.AppImage AppDir "dist/EndlessPixel-Modpack-${VERSION}-x86_64.AppImage"
       - name: Upload to release
         env:
