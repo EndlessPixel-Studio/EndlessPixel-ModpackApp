@@ -1,81 +1,100 @@
-# Minecraft整合包下载器
+# Minecraft 整合包下载器（Flet 桌面版）
 
-一个用于下载EndlessPixel整合包的工具，支持多线程下载和镜像源选择，解决GitHub下载速度慢的问题。
+基于 [Flet](https://flet.dev/) 的桌面客户端，用于下载 EndlessPixel 整合包。原生桌面窗口运行，不需要浏览器。
 
 ## 功能特点
 
-- 使用GitHub API获取EndlessPixel整合包的版本列表
-- 按Minecraft大版本进行折叠展示，方便查找
-- 版本标识：正式版用[R]标记，测试版用[P]标记
-- 支持多线程下载，提高下载速度
-- 提供多个镜像源选择，解决GitHub下载缓慢问题
-- 实时显示下载进度，支持暂停/继续下载
-- 自定义版本号排序算法，确保版本列表按正确顺序显示
+- 原生桌面窗口，支持系统文件对话框（保存文件 / 选择目录）
+- 通过 GitHub API 获取版本列表，按 Minecraft 大版本折叠展示
+- 版本标识「正式版 / 测试版」，按版本号正确排序
+- 多线程分片下载，实时显示进度与速度，支持暂停/继续/取消
+- 镜像源切换与自定义镜像源管理
+- Markdown 更新日志、一键复制下载链接
+- 下载完成后可直接打开所在文件夹
 
 ## 安装说明
 
-### 方法一：直接运行可执行文件（推荐）
+需要 Python 3.9 或更高版本。
 
-1. 前往[Releases页面](https://github.com/yourusername/minecraft-modpack-downloader/releases)下载最新版本的可执行文件
-2. 解压后直接运行`minecraft_modpack_downloader.exe`（Windows）或`minecraft_modpack_downloader`（Linux/Mac）
+### 方法一：使用安装脚本（推荐，自动创建虚拟环境）
 
-### 方法二：从源码运行
+```bash
+chmod +x install_dependencies.sh
+./install_dependencies.sh
+.venv/bin/python main.py
+```
 
-1. 确保已安装Python 3.6或更高版本
-2. 克隆或下载本项目代码
-3. 安装依赖：
-   ```
-   pip install -r requirements.txt
-   ```
-4. 运行程序：
-   ```
-   python main.py
-   ```
+### 方法二：手动安装
+
+```bash
+pip install -r requirements.txt
+python main.py
+```
+
+若系统提示 `externally-managed-environment`，请使用方法一。
+
+**Linux 注意**：Flet 的文件选择对话框依赖 Zenity，Ubuntu/Debian 可执行：
+
+```bash
+sudo apt-get install zenity
+```
+
+## 运行
+
+启动后直接弹出独立桌面窗口，默认大小 1100×720。可在 `config.yml` 中调整：
+
+```yaml
+common:
+  window_width: 1100
+  window_height: 720
+  download_dir: ~/Downloads/EndlessPixel
+  max_threads: 4
+  mirror: GitHub
+  check_update_on_startup: true
+  theme: system          # system / light / dark
+  language: zh           # zh / en
+```
+
+顶部工具栏提供深浅色切换按钮和中文 / English 语言下拉框，选择会自动保存到 `config.yml`。
+
+## GitHub 登录（可选）
+
+顶部「GitHub 登录」按钮使用 **GitHub Device Flow**（设备授权流程）：
+
+- 只需公开的 Client ID，**不需要 Client Secret**，源码中也没有任何密钥；
+- 点击后弹出验证码和验证地址，在浏览器打开该地址并输入验证码即可；
+- 程序在后台轮询授权结果，成功后 token 保存到 `~/.config/EndlessPixel/oauth.json`（权限 0600），用于提高 GitHub API 限流额度；
+- 再次点击按钮可退出登录并清除 token。
+
+需要 GitHub OAuth App 已在设置中启用 **Device Flow**。`GITHUB_TOKEN` / `GH_TOKEN` 可直接提供 token，`GITHUB_CLIENT_ID` 可覆盖内置 Client ID。
 
 ## 使用说明
 
-1. 启动程序后，程序会自动从GitHub获取EndlessPixel整合包的版本列表
-2. 在左侧树形结构中，展开你想要的Minecraft版本
-3. 双击具体的整合包版本开始下载，或右键点击选择"下载"
-4. 在弹出的对话框中选择保存路径
-5. 点击"开始下载"按钮开始下载
-6. 下载完成后，可以选择打开文件夹查看下载的文件
-
-### 镜像源使用
-
-1. 在顶部的下拉菜单中选择合适的镜像源
-2. 推荐使用"Cloudflare"、"Fastly"或"Edgeone"镜像源，这些通常提供较好的下载速度
-3. 对于大文件，建议避免使用"Jasonzeng"和"Imixc"镜像源
-
-### 右键菜单功能
-
-- **下载**：开始下载选中的版本
-- **复制下载链接**：复制原始GitHub下载链接到剪贴板
-
-## 版本标识说明
-
-- [R]：Release版本（正式版）
-- [P]：Pre-release版本（预发布版/测试版）
+1. 启动后自动获取版本列表；顶部「刷新」可重新加载
+2. 左侧展开 Minecraft 版本，点击目标版本进行选择
+3. 点击「选择保存路径」打开系统对话框指定保存位置，也可直接编辑输入框
+4. 点击「开始下载」，过程中可暂停、继续或取消
+5. 点击版本行的图标可查看更新日志或复制下载链接
+6. 下载完成后，在弹窗中点击「打开文件夹」查看文件
+7. 顶部「设置」中可修改下载目录（带「浏览」按钮）、线程数、默认镜像源，以及增删镜像源
 
 ## 常见问题
 
-### 无法获取版本列表
+### 文件对话框打不开（Linux）
 
-- 检查网络连接
-- 尝试切换到其他镜像源
-- 如果GitHub API限制，可以稍后再试
+安装 Zenity（见上方安装说明）。
 
-### 下载速度慢
+### GitHub API 返回 403
 
-- 尝试切换到其他镜像源
-- 检查网络连接
-- 某些地区可能需要使用VPN
+- 未登录的 GitHub API 限流为每小时 60 次请求，可在环境变量中设置 `GITHUB_TOKEN`（或 `GH_TOKEN`）以提升额度
+- 程序会依次尝试所有已配置镜像源；仍失败时使用本地缓存的版本列表（状态栏会提示）
+- 缓存位置：`~/.cache/EndlessPixel/versions.json`
 
-### 下载失败
+### 下载速度慢 / 失败
 
-- 检查网络连接
-- 确保有足够的磁盘空间
-- 尝试切换镜像源并重试
+- 切换镜像源，或在设置中调整最大下载线程数（1-64）
+- 部分镜像不支持分片下载，可改用 GitHub 直连或 Cloudflare 镜像
+- 确认保存路径有写入权限且磁盘空间充足
 
 ## 许可证
 

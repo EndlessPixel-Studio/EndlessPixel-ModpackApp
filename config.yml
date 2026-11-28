@@ -1,17 +1,15 @@
 common:
-  check_update_on_startup: true
-  download_dir: C:\Users\Administrator\Downloads\EndlessPixel
+  download_dir: ~/Downloads/EndlessPixel
   max_threads: 4
   mirror: GitHub
-  window_geometry:
-  - 900
-  - 600
-  window_position:
-  - 513
-  - 74
+  check_update_on_startup: true
+  window_width: 1100
+  window_height: 720
+  theme: dark
+  language: zh
 mirrors:
-  Cloudflare: https://gh-proxy.org/
-  Edgeone: https://edgeone.gh-proxy.org/
-  Fastly: https://cdn.gh-proxy.org/
   GitHub: ''
+  Cloudflare: https://gh-proxy.org/
+  Fastly: https://cdn.gh-proxy.org/
+  Edgeone: https://edgeone.gh-proxy.org/
   香港: https://hk.gh-proxy.org/
